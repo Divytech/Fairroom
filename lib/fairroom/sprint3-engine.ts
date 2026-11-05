@@ -423,6 +423,20 @@ export function solveCpSatFallback(
   }
 
   const assignedPartner = new Array<number>(n).fill(-1);
+  let fixedRawCost = 0;
+  let remainingUnassigned = n;
+  for (let i = 0; i < n; i++) {
+    if (assignedPartner[i] !== -1) continue;
+    for (let j = i + 1; j < n; j++) {
+      if (assignedPartner[j] === -1 && rankMatrix[i][j] === 1 && rankMatrix[j][i] === 1) {
+        assignedPartner[i] = j;
+        assignedPartner[j] = i;
+        fixedRawCost += rawCostMatrix[i][j] + rawCostMatrix[j][i];
+        remainingUnassigned -= 2;
+        break;
+      }
+    }
+  }
 
   function search(firstUnassigned: number, currentBP: number, currentRawCost: number) {
     if (timedOut) return;
@@ -496,9 +510,9 @@ export function solveCpSatFallback(
     }
   }
 
-  // Run exact branch-and-bound search
-  if (n <= 14) {
-    search(0, 0, 0);
+  // Run exact branch-and-bound search when unreduced core size <= 14
+  if (remainingUnassigned <= 14) {
+    search(0, 0, fixedRawCost);
   }
 
   const verification = verifyMatching(prefs, bestMatching);
@@ -510,7 +524,7 @@ export function solveCpSatFallback(
     rawPreferencePenalty: bestRawCost,
     finalEnergy: 10000 * verification.blockingPairCount + bestRawCost,
     solveTimeMs: elapsedMs,
-    solverStatus: timedOut || n > 14 ? 'FEASIBLE' : 'OPTIMAL',
+    solverStatus: timedOut || remainingUnassigned > 14 ? 'FEASIBLE' : 'OPTIMAL',
     verification,
   };
 }

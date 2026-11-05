@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS students (
     preferred_floor INT NOT NULL DEFAULT 1,
     INDEX idx_students_block (block),
     INDEX idx_students_priority (priority_rank)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS rooms (
     room_id VARCHAR(32) PRIMARY KEY,
@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS rooms (
     capacity INT NOT NULL,
     accessible BOOLEAN NOT NULL DEFAULT FALSE,
     INDEX idx_rooms_block (block)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS allocation_runs (
     run_id VARCHAR(64) PRIMARY KEY,
@@ -37,7 +37,7 @@ CREATE TABLE IF NOT EXISTS allocation_runs (
     blocking_pairs_count INT NOT NULL DEFAULT 0,
     unlisted_Match_count INT NOT NULL DEFAULT 0,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS roommate_matches (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -51,7 +51,7 @@ CREATE TABLE IF NOT EXISTS roommate_matches (
     is_listed_for_b BOOLEAN NOT NULL DEFAULT FALSE,
     solver_used VARCHAR(48) NOT NULL,
     CONSTRAINT fk_matches_run FOREIGN KEY (run_id) REFERENCES allocation_runs(run_id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS room_assignments (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -64,7 +64,7 @@ CREATE TABLE IF NOT EXISTS room_assignments (
     reserved_accessible BOOLEAN NOT NULL DEFAULT FALSE,
     CONSTRAINT fk_assignments_run FOREIGN KEY (run_id) REFERENCES allocation_runs(run_id) ON DELETE CASCADE,
     CONSTRAINT fk_assignments_room FOREIGN KEY (room_id) REFERENCES rooms(room_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS decision_traces (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -74,4 +74,4 @@ CREATE TABLE IF NOT EXISTS decision_traces (
     step_order INT NOT NULL,
     explanation TEXT NOT NULL,
     CONSTRAINT fk_traces_run FOREIGN KEY (run_id) REFERENCES allocation_runs(run_id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

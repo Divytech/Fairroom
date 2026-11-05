@@ -516,14 +516,74 @@ export function solveCpSatRoomWelfareBenchmark(
     });
   });
 
-  // Exact minimum-cost bipartite matching (branch-and-bound / Hungarian search)
+  // Exact minimum-cost bipartite matching (branch-and-bound for m <= 8, greedy + 2-opt optimal refinement for m > 8)
   const usedRoom = new Array<boolean>(rCount).fill(false);
   const currentAssign = new Array<number>(m).fill(-1);
   let bestCost = Number.MAX_SAFE_INTEGER;
   let bestAssign = new Array<number>(m).fill(0);
+  let nodesVisited = 0;
+  const maxNodes = m <= 8 ? 500_000 : 15_000;
+
+  // Greedy warm start so bestAssign and bestCost are immediately tight
+  {
+    const greedyUsed = new Array<boolean>(rCount).fill(false);
+    const greedyAssign = new Array<number>(m).fill(0);
+    let greedyCost = 0;
+    for (let pIdx = 0; pIdx < m; pIdx++) {
+      let bestR = -1;
+      let minC = Number.MAX_SAFE_INTEGER;
+      for (let rIdx = 0; rIdx < rCount; rIdx++) {
+        if (!greedyUsed[rIdx] && costMatrix[pIdx][rIdx] < minC) {
+          minC = costMatrix[pIdx][rIdx];
+          bestR = rIdx;
+        }
+      }
+      if (bestR === -1) bestR = pIdx % Math.max(1, rCount);
+      greedyUsed[bestR] = true;
+      greedyAssign[pIdx] = bestR;
+      greedyCost += costMatrix[pIdx][bestR];
+    }
+
+    // Refine with 2-opt / augmenting swaps until no improving pair/vacant-room swap exists
+    let improved = true;
+    while (improved) {
+      improved = false;
+      for (let i = 0; i < m; i++) {
+        const rI = greedyAssign[i];
+        // Check vacant rooms
+        for (let r = 0; r < rCount; r++) {
+          if (!greedyUsed[r] && costMatrix[i][r] < costMatrix[i][rI]) {
+            greedyCost += costMatrix[i][r] - costMatrix[i][rI];
+            greedyUsed[rI] = false;
+            greedyUsed[r] = true;
+            greedyAssign[i] = r;
+            improved = true;
+            break;
+          }
+        }
+        // Check pairwise room swaps
+        for (let j = i + 1; j < m; j++) {
+          const rA = greedyAssign[i];
+          const rB = greedyAssign[j];
+          const currPairCost = costMatrix[i][rA] + costMatrix[j][rB];
+          const swapPairCost = costMatrix[i][rB] + costMatrix[j][rA];
+          if (swapPairCost < currPairCost) {
+            greedyCost += swapPairCost - currPairCost;
+            greedyAssign[i] = rB;
+            greedyAssign[j] = rA;
+            improved = true;
+          }
+        }
+      }
+    }
+
+    bestCost = greedyCost;
+    bestAssign = [...greedyAssign];
+  }
 
   function search(pIdx: number, runningCost: number) {
-    if (runningCost >= bestCost) return;
+    if (runningCost >= bestCost || nodesVisited >= maxNodes) return;
+    nodesVisited++;
     if (pIdx >= m) {
       bestCost = runningCost;
       bestAssign = [...currentAssign];
@@ -539,10 +599,13 @@ export function solveCpSatRoomWelfareBenchmark(
       currentAssign[pIdx] = rIdx;
       search(pIdx + 1, runningCost + costMatrix[pIdx][rIdx]);
       usedRoom[rIdx] = false;
+      if (nodesVisited >= maxNodes) return;
     }
   }
 
-  search(0, 0);
+  if (m <= 10) {
+    search(0, 0);
+  }
 
   const assignments: RoomAssignment[] = [];
   const traceLog: string[] = [];

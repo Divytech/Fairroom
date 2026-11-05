@@ -57,10 +57,15 @@
             <version>${ortools.version}</version>
         </dependency>
 
-        <!-- Testing: JUnit 5, AssertJ, Spring Boot Test -->
+        <!-- Testing: JUnit 5, AssertJ, Spring Boot Test, H2 (MySQL compatibility mode for MockMvc test) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>
