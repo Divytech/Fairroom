@@ -19,6 +19,9 @@ import {
   isListedPreference,
   listedPreferenceRank,
 } from '@/lib/fairroom/sprint1-engine';
+import Sprint2Phase1Panel from '@/components/Sprint2Phase1Panel';
+import Sprint3FallbackPanel from '@/components/Sprint3FallbackPanel';
+import Sprint4Phase2Panel from '@/components/Sprint4Phase2Panel';
 
 const DEFAULT_COHORT = generateSyntheticCohort(20261105, 12, ['Block-A', 'Block-B']);
 
@@ -104,25 +107,31 @@ export default function FairRoomSprint1Workbench() {
             href="#ingestion"
             className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
           >
-            CSV Ingestion
-          </a>
-          <a
-            href="#validation"
-            className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
-          >
-            Validation Report
+            Ingestion
           </a>
           <a
             href="#padding"
             className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
           >
-            Preference Padding
+            Padding
           </a>
           <a
-            href="#architecture"
+            href="#sprint2-phase1"
             className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
           >
-            Java 21 &amp; MySQL 8 Core
+            Phase 1 Irving
+          </a>
+          <a
+            href="#sprint3-fallback"
+            className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
+          >
+            Fallback Solvers
+          </a>
+          <a
+            href="#sprint4-phase2"
+            className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
+          >
+            Phase 2 SD &amp; TTC
           </a>
         </nav>
 
@@ -601,12 +610,31 @@ export default function FairRoomSprint1Workbench() {
           </div>
         </section>
 
-        {/* Section 4: Viva Claims Policy & Java 21 Architecture Summary */}
+        {/* Section 4: Sprint 2 Phase 1 Core — Irving's Stable Roommates & Brute-Force Oracle */}
+        <Sprint2Phase1Panel activeBlock={activeBlock} blockPadded={currentBlockPadded} />
+
+        {/* Section 5: Sprint 3 Phase 1 Fallback — OR-Tools CP-SAT vs. Simulated Annealing */}
+        <Sprint3FallbackPanel
+          activeBlock={activeBlock}
+          blockPadded={currentBlockPadded}
+          masterSeed={masterSeed}
+        />
+
+        {/* Section 6: Sprint 4 Phase 2 Room Allocation — SD, TTC & CP-SAT Welfare Benchmark */}
+        <Sprint4Phase2Panel
+          activeBlock={activeBlock}
+          students={validationReport.sanitizedStudents}
+          rooms={rooms}
+          blockPadded={currentBlockPadded}
+          masterSeed={masterSeed}
+        />
+
+        {/* Section 7: Viva Claims Policy & Java 21 Architecture Summary */}
         <section id="architecture" className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
           <div className="flex items-center gap-2">
             <Code2 className="w-5 h-5 text-slate-700" />
             <h2 className="text-lg font-semibold text-slate-900">
-              04. Pure-Java 21 Engine &amp; Viva Guardrails
+              07. Pure-Java 21 Engine &amp; Viva Guardrails
             </h2>
           </div>
 
