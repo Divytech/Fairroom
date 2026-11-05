@@ -1,0 +1,6 @@
+{
+  "name": "FairRoom",
+  "description": "Explainable two-phase hostel roommate pairing and room allocation system using Irving's Stable Roommates, CP-SAT, Serial Dictatorship, and Top Trading Cycles.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
